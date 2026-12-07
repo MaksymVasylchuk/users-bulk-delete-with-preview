@@ -244,7 +244,8 @@ function jobRequest(data) {
  */
 function initializeEventListeners() {
     // Handle navigation between steps
-    $( '.ubdwp-previous-step' ).click(
+    $( '.ubdwp-previous-step' ).on(
+        'click',
         () => {
             currentStep--;
             showStep( currentStep );
@@ -252,7 +253,8 @@ function initializeEventListeners() {
     );
 
     // Handle filter type changes
-    $( '#ubdwp_filter_type' ).change(
+    $( '#ubdwp_filter_type' ).on(
+        'change',
         function () {
             const selectedType = $( this ).val();
 

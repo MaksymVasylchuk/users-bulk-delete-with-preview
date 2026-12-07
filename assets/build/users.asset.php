@@ -3,5 +3,5 @@
 		'jquery',
 		'wp-i18n'
 	),
-	'version' => 'a07c936fef2191dc7210'
+	'version' => 'b8db74217e2837ed55dc'
 );

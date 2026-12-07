@@ -44,9 +44,13 @@ trait UbdwpTraitSingleton {
 	/**
 	 * Prevent unserialization of the instance.
 	 *
-	 * This method is private to ensure the Singleton instance cannot be unserialized.
+	 * __unserialize() replaces __wakeup(), which is deprecated since PHP 8.5.
+	 *
+	 * @param array<mixed> $data Serialized data.
+	 *
+	 * @throws \Exception Always.
 	 */
-	public function __wakeup(): void {
+	public function __unserialize( array $data ): void {
 		throw new \Exception( 'Cannot unserialize a singleton.' );
 	}
 

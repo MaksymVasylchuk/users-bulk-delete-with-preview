@@ -286,16 +286,32 @@ class UbdwpUsersHandler {
 	/**
 	 * Create an in-memory CSV file with the header row.
 	 *
-	 * @return \SplTempFileObject File.
+	 * A php://temp stream with fputcsv() is used instead of SplTempFileObject, whose CSV methods are deprecated
+	 * since PHP 8.6. The stream stays in memory up to 2 MB and moves to a temporary file after that.
+	 *
+	 * @return resource File.
 	 */
-	private function create_csv_file(): \SplTempFileObject {
-		$temp_file = new \SplTempFileObject();
+	private function create_csv_file() {
+		$temp_file = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory stream, not a file on disk.
 
-		// Explicit CSV control avoids the PHP 8.4 fputcsv() $escape deprecation.
-		$temp_file->setCsvControl( ',', '"', '' );
-		$temp_file->fputcsv( array_map( array( $this, 'escape_csv_cell' ), array_values( $this->get_csv_columns() ) ) );
+		$this->write_csv_line( $temp_file, array_map( array( $this, 'escape_csv_cell' ), array_values( $this->get_csv_columns() ) ) );
 
 		return $temp_file;
+	}
+
+	/**
+	 * Write one CSV line.
+	 *
+	 * The escape character is empty, as RFC 4180 expects: quotes are escaped only by doubling them. Passing it
+	 * explicitly also avoids the PHP 8.4 deprecation of the default value.
+	 *
+	 * @param resource          $temp_file File.
+	 * @param array<int, mixed> $cells     Cells.
+	 *
+	 * @return void
+	 */
+	private function write_csv_line( $temp_file, array $cells ): void {
+		fputcsv( $temp_file, $cells, ',', '"', '' );
 	}
 
 	/**
@@ -375,12 +391,12 @@ class UbdwpUsersHandler {
 	/**
 	 * Write user rows to a CSV file.
 	 *
-	 * @param \SplTempFileObject $temp_file File.
-	 * @param array<object>      $users     Users.
+	 * @param resource      $temp_file File.
+	 * @param array<object> $users     Users.
 	 *
 	 * @return void
 	 */
-	private function write_csv_rows( \SplTempFileObject $temp_file, array $users ): void {
+	private function write_csv_rows( $temp_file, array $users ): void {
 		$columns = $this->get_csv_columns();
 
 		foreach ( $users as $user ) {
@@ -415,24 +431,21 @@ class UbdwpUsersHandler {
 				$cells[] = 'id' === $column ? (int) $value : $this->escape_csv_cell( is_scalar( $value ) ? (string) $value : '' );
 			}
 
-			$temp_file->fputcsv( $cells );
+			$this->write_csv_line( $temp_file, $cells );
 		}
 	}
 
 	/**
 	 * Read the whole content of a CSV file.
 	 *
-	 * @param \SplTempFileObject $temp_file File.
+	 * @param resource $temp_file File.
 	 *
 	 * @return string CSV content.
 	 */
-	private function read_csv_file( \SplTempFileObject $temp_file ): string {
-		// Rewind the file pointer and retrieve the content.
-		$temp_file->rewind();
-		$csv_content = '';
-		while ( ! $temp_file->eof() ) {
-			$csv_content .= $temp_file->fgets();
-		}
+	private function read_csv_file( $temp_file ): string {
+		rewind( $temp_file );
+		$csv_content = (string) stream_get_contents( $temp_file );
+		fclose( $temp_file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- In-memory stream, not a file on disk.
 
 		return $csv_content;
 	}
@@ -444,6 +457,24 @@ class UbdwpUsersHandler {
 	 */
 	public function get_csv_file_name(): string {
 		return 'users_export_' . gmdate( 'Y-m-d_H-i-s' ) . '.csv';
+	}
+
+	/**
+	 * Read a user ID from a deletion request.
+	 *
+	 * Only numbers are accepted: casting another value, for example a WP_Error returned by wp_insert_user(), to int
+	 * would give 1 and target the user with ID 1.
+	 *
+	 * @param mixed $value Value.
+	 *
+	 * @return int User ID, or 0 when the value is not a positive number.
+	 */
+	private static function to_user_id( $value ): int {
+		if ( is_int( $value ) ) {
+			return max( 0, $value );
+		}
+
+		return is_string( $value ) && ctype_digit( $value ) ? (int) $value : 0;
 	}
 
 	/**
@@ -462,7 +493,11 @@ class UbdwpUsersHandler {
 		// Process each user once, even if the request repeats an ID.
 		$unique_users = array();
 		foreach ( $sanitized_users as $user ) {
-			$unique_users[ (int) $user['id'] ] ??= $user;
+			$user_id = self::to_user_id( $user['id'] ?? null );
+
+			if ( $user_id > 0 ) {
+				$unique_users[ $user_id ] ??= $user;
+			}
 		}
 		$batch_ids = $deleting + array_flip( array_keys( $unique_users ) );
 
@@ -570,7 +605,11 @@ class UbdwpUsersHandler {
 	public function get_delete_summary( array $sanitized_users, array $deleting = array() ): array {
 		$unique_users = array();
 		foreach ( $sanitized_users as $user ) {
-			$unique_users[ (int) $user['id'] ] ??= $user;
+			$user_id = self::to_user_id( $user['id'] ?? null );
+
+			if ( $user_id > 0 ) {
+				$unique_users[ $user_id ] ??= $user;
+			}
 		}
 		$batch_ids = $deleting + array_flip( array_keys( $unique_users ) );
 

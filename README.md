@@ -7,8 +7,8 @@
 **Contributors**: maksymvasylchuk  
 **Tags**: bulk delete, users delete with preview, users bulk delete with preview, users bulk clean with preview  
 **Requires at least**: 6.2  
-**Tested up to**: 7.1  
-**Stable tag**: 2.5.0  
+**Tested up to**: 7.2  
+**Stable tag**: 2.6.1  
 **Requires PHP**: 8.0  
 **License**: GPLv2 or later  
 **License URI**: [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -182,6 +182,9 @@ Yes, with this plugin alone they can register again with the same email. The [Pr
 
 ## Upgrade Notice
 
+### 2.6.1
+Compatibility release for WordPress 7.2 and PHP 8.6 (CSV export and jQuery 4 readiness). No manual upgrade steps are required.
+
 ### 2.6.0
 CSV export ready for importing on another site (Settings → General → Export) and information about the optional Pro add-on. No manual upgrade steps are required.
 
@@ -275,6 +278,15 @@ The [hooks reference](https://maksymvasylchuk.github.io/users-bulk-delete-with-p
 | `ubdwp_preview_limit`, `ubdwp_delete_batch_size`, `ubdwp_confirmation_threshold`, `ubdwp_background_time_budget` | filter | Limits of the preview, batches and confirmation |
 
 ## Changelog
+### 2.6.1
+*Release Date - 8 December 2026*
+* Tested with WordPress 7.2 and PHP 8.6
+* The CSV export no longer uses the CSV methods of SplFileObject, which are deprecated in PHP 8.6: on servers that display PHP notices, the notice could break the export
+* Ready for jQuery 4: the Bulk Users Delete page no longer uses the jQuery event shorthands deprecated by jQuery Migrate 3.6 (WordPress 7.2)
+* The plugin singleton uses __unserialize() instead of __wakeup(), which is deprecated since PHP 8.5
+* "Tested up to" is declared only in readme.txt, as Plugin Check now requires
+* Hardening: the deletion API accepts only numeric user IDs, so a wrong value passed by other code (for example a WP_Error) can no longer be read as user ID 1
+
 ### 2.6.0
 *Release Date - 16 November 2026*
 * New setting Settings → General → Export: the CSV of "Export Selected Users" can be readable (as before) or ready for importing on another site, with the field names of WordPress (user_login, user_email, first_name, last_name, display_name, role, user_registered, user_url) and without IDs or passwords
