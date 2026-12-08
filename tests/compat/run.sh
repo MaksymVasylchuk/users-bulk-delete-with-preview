@@ -37,8 +37,12 @@ run_wp() {
 echo "== WordPress $(run_wp core version 2>/dev/null | tail -1), PHP ${PHP_VERSION:-container}"
 echo "-- free plugin probe (without Pro)"
 run_wp "$FREE_ONLY eval-file wp-content/ubdwp-tests/probe.php" | grep -E "^PHP |plugin errors|RESULT|FAIL|users-bulk-delete-with-preview/"
-for t in delete-ids t22 t23 t24 t25 t26 t30 t32 t33 t40 t50; do
-	[ -f "$SITE/wp-content/ubdwp-tests/$t.php" ] && run_wp "--user=admin_user eval-file wp-content/ubdwp-tests/wrap.php wp-content/ubdwp-tests/$t.php" | grep -E "^[a-z0-9-]+\.php |^    \["
+run_wp "--user=admin_user eval-file wp-content/ubdwp-tests/wrap.php wp-content/ubdwp-tests/delete-ids.php" | grep -E "^[a-z0-9-]+\.php |^    \["
+echo "-- Pro add-on tests (development mode of Pro for this process only: no license needed)"
+PRO_DEV="--require=wp-content/ubdwp-tests/pro-dev.php"
+run_wp "$PRO_DEV eval-file wp-content/ubdwp-tests/pro-status.php" | grep "^Pro features"
+for t in t22 t23 t24 t25 t26 t30 t32 t33 t40 t50; do
+	[ -f "$SITE/wp-content/ubdwp-tests/$t.php" ] && run_wp "$PRO_DEV --user=admin_user eval-file wp-content/ubdwp-tests/wrap.php wp-content/ubdwp-tests/$t.php" | grep -E "^[a-z0-9-]+\.php |^    \["
 done
 echo "-- WP-CLI (without Pro)"
 for i in 1 2; do run_wp "$FREE_ONLY user create cli_compat_$i cli_compat_$i@cli-compat.example.test --role=subscriber --porcelain" >/dev/null 2>&1; done
