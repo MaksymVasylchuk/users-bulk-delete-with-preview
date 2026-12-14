@@ -50,6 +50,20 @@ if ( ! defined( 'ABSPATH' ) ) {
                     </tbody>
                 </table>
             </div>
+            <!-- Results actions -->
+            <p class="ubdwp-results-actions">
+                <button type="button" class="button button-primary ubdwp-new-search"><?php esc_html_e( 'New search', 'users-bulk-delete-with-preview' ); ?></button>
+                <?php
+                /**
+                 * Fires next to the "New search" button of the results step, after a deletion, to add buttons.
+                 *
+                 * The filter form of step 1 still holds the values of the search that was deleted.
+                 *
+                 * @since 2.6.2
+                 */
+                do_action( 'ubdwp_results_actions' );
+                ?>
+            </p>
             <?php
             $pro_hint = __( 'Deleted users cannot be restored. With Pro, they go to a recycle bin first and can be restored with their password, profile and posts.', 'users-bulk-delete-with-preview' );
             require __DIR__ . '/../partials/_pro_hint.php';

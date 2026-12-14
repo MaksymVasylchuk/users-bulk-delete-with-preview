@@ -252,6 +252,26 @@ function initializeEventListeners() {
         }
     );
 
+    // After a deletion: back to the filters, which keep the values of the last search
+    $( document ).on(
+        'click',
+        '.ubdwp-new-search',
+        () => {
+            if ($.fn.DataTable.isDataTable( '#ubdwp_user_table' )) {
+                $( '#ubdwp_user_table' ).DataTable().clear().destroy();
+            }
+
+            preview.token = '';
+            preview.total = 0;
+            resetSelection();
+            currentStep = 1;
+            showStep( currentStep );
+            window.scrollTo( 0, 0 );
+            $( '#ubdwp_filter_type' ).trigger( 'focus' );
+            $( document ).trigger( 'ubdwp:new-search' );
+        }
+    );
+
     // Handle filter type changes
     $( '#ubdwp_filter_type' ).on(
         'change',

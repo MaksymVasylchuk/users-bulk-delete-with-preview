@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Users Bulk Delete With Preview 2.6.1\n"
+"Project-Id-Version: Users Bulk Delete With Preview 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/users-bulk-delete-with-preview\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1274,4 +1274,8 @@ msgstr ""
 #: assets/build/users.js:3
 #, js-format
 msgid "The background deletion is finished. Deleted users: %1$d. Not deleted: %2$d."
+msgstr ""
+
+#: templates/steps/step-3.php:55
+msgid "New search"
 msgstr ""

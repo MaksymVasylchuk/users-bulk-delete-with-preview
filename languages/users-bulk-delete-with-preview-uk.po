@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Users Bulk Delete With Preview 2.5.0\n"
+"Project-Id-Version: Users Bulk Delete With Preview 2.6.2\n"
 "Report-Msgid-Bugs-To: Translator Name <translations@example.com>\n"
 "Last-Translator: \n"
 "Language-Team: Your Team <translations@example.com>\n"
@@ -1282,3 +1282,7 @@ msgstr "Виконується фонове видалення: оброблен
 #, js-format
 msgid "The background deletion is finished. Deleted users: %1$d. Not deleted: %2$d."
 msgstr "Фонове видалення завершено. Видалено користувачів: %1$d. Не видалено: %2$d."
+
+#: templates/steps/step-3.php:55
+msgid "New search"
+msgstr "Новий пошук"

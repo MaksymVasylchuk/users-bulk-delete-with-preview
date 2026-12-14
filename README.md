@@ -8,7 +8,7 @@
 **Tags**: bulk delete, users delete with preview, users bulk delete with preview, users bulk clean with preview  
 **Requires at least**: 6.2  
 **Tested up to**: 7.2  
-**Stable tag**: 2.6.1  
+**Stable tag**: 2.6.2  
 **Requires PHP**: 8.0  
 **License**: GPLv2 or later  
 **License URI**: [https://www.gnu.org/licenses/gpl-2.0.html](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -182,6 +182,9 @@ Yes, with this plugin alone they can register again with the same email. The [Pr
 
 ## Upgrade Notice
 
+### 2.6.2
+Adds a "New search" button after a deletion, so the filters of the last search are kept. No manual upgrade steps are required.
+
 ### 2.6.1
 Compatibility release for WordPress 7.2 and PHP 8.6 (CSV export and jQuery 4 readiness). No manual upgrade steps are required.
 
@@ -274,10 +277,16 @@ The [hooks reference](https://maksymvasylchuk.github.io/users-bulk-delete-with-p
 | `ubdwp_job_created` | action | `( $job )` – a deletion job was created |
 | `ubdwp_job_finished` | action | `( $status, $job )` – a job was completed, cancelled or failed |
 | `ubdwp_settings_page` | action | Add sections to the Settings page |
+| `ubdwp_results_actions` | action | Add buttons next to "New search" on the results step, after a deletion |
 | `ubdwp_is_protected_user` | filter | Protect users from deletion |
 | `ubdwp_preview_limit`, `ubdwp_delete_batch_size`, `ubdwp_confirmation_threshold`, `ubdwp_background_time_budget` | filter | Limits of the preview, batches and confirmation |
 
 ## Changelog
+### 2.6.2
+*Release Date - 14 December 2026*
+* After a deletion, a "New search" button goes back to the filters with the values of the last search; before, starting another search meant reloading the page, which reset the filter type to "Choose from existing users" and hid the other filters
+* For developers: the "ubdwp_results_actions" action adds buttons next to "New search"
+
 ### 2.6.1
 *Release Date - 8 December 2026*
 * Tested with WordPress 7.2 and PHP 8.6

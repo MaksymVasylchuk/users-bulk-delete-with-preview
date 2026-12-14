@@ -3,7 +3,7 @@ Contributors: maksymvasylchuk
 Tags: bulk delete, user management, delete users, preview delete, bulk clean
 Requires at least: 6.2
 Tested up to: 7.2
-Stable tag: 2.6.1
+Stable tag: 2.6.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -158,6 +158,9 @@ Yes, with this plugin alone they can register again with the same email. The [Pr
 
 == Upgrade Notice ==
 
+= 2.6.2 =
+Adds a "New search" button after a deletion, so the filters of the last search are kept. No manual upgrade steps are required.
+
 = 2.6.1 =
 Compatibility release for WordPress 7.2 and PHP 8.6 (CSV export and jQuery 4 readiness). No manual upgrade steps are required.
 
@@ -213,6 +216,12 @@ This plugin uses the following third-party libraries:
 – [Select2](https://select2.org/) – Licensed under MIT License.
 
 == Changelog ==
+= 2.6.2 =
+*Release Date - 14 December 2026*
+
+* After a deletion, a "New search" button goes back to the filters with the values of the last search; before, starting another search meant reloading the page, which reset the filter type to "Choose from existing users" and hid the other filters
+* For developers: the "ubdwp_results_actions" action adds buttons next to "New search"
+
 = 2.6.1 =
 *Release Date - 8 December 2026*
 

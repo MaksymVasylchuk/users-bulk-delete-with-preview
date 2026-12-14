@@ -804,6 +804,18 @@ body {
     text-align: center;
 }
 
+.ubdwp-results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--ubdwp-gap);
+    margin: 16px 0 0;
+}
+
+.ubdwp-results-actions .button {
+    margin: 0;
+}
+
 .ubdwp-jobs {
     margin-bottom: 0;
 }

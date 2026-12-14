@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Users Bulk Delete With Preview 2.5.0\n"
+"Project-Id-Version: Users Bulk Delete With Preview 2.6.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/users-bulk-delete-with-preview\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: French\n"
@@ -1277,3 +1277,7 @@ msgstr "Une suppression est en cours en arrière-plan : %1$d utilisateurs trait�
 #, js-format
 msgid "The background deletion is finished. Deleted users: %1$d. Not deleted: %2$d."
 msgstr "La suppression en arrière-plan est terminée. Utilisateurs supprimés : %1$d. Non supprimés : %2$d."
+
+#: templates/steps/step-3.php:55
+msgid "New search"
+msgstr "Nouvelle recherche"
