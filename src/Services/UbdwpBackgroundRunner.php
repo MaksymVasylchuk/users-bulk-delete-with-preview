@@ -104,7 +104,7 @@ class UbdwpBackgroundRunner {
 		$deadline = microtime( true ) + self::get_time_budget();
 
 		do {
-			$result = $owner_jobs->process( $job );
+			$result = $owner_jobs->process( $job, null, $deadline );
 
 			if ( is_wp_error( $result ) ) {
 				// Another request holds the lock: check again later in case it stops.

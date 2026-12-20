@@ -1286,3 +1286,9 @@ msgstr "Фонове видалення завершено. Видалено к�
 #: templates/steps/step-3.php:55
 msgid "New search"
 msgstr "Новий пошук"
+
+#: src/Helpers/UbdwpHelper.php:133
+#. translators: 1: number of users exported so far, 2: number of users to export.
+#, php-format
+msgid "Exporting users: %1$s of %2$s"
+msgstr "Експорт користувачів: %1$s з %2$s"

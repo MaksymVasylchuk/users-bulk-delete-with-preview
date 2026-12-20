@@ -129,6 +129,8 @@ class UbdwpHelper {
 			/* translators: %d: number of users. */
 			'deleteFailed'  => __( 'Users that could not be removed: %d.', 'users-bulk-delete-with-preview' ),
 			'selectAnyUser' => __( 'Please select at least one user for deletion.', 'users-bulk-delete-with-preview' ),
+			/* translators: 1: number of users exported so far, 2: number of users to export. */
+			'exportProgress' => __( 'Exporting users: %1$s of %2$s', 'users-bulk-delete-with-preview' ),
 			'nothingToDelete' => __( 'None of the selected users can be deleted. See the reasons below.', 'users-bulk-delete-with-preview' ),
 			/* translators: %d: number of users. */
 			'summarySelected' => __( 'Selected users: %d', 'users-bulk-delete-with-preview' ),

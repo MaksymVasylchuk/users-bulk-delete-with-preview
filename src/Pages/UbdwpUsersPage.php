@@ -218,10 +218,16 @@ class UbdwpUsersPage extends UbdwpAbstractBasePage {
 	public function custom_export_users_action(): void {
 		$this->handle_ajax_request( 'export_users_nonce', 'ubdwp_export_users', $this->get_view_capabilities(), function () {
 			$selection = $this->get_requested_selection();
+			$offset    = absint( wp_unslash( $_POST['offset'] ?? 0 ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Nonce is checked in "handle_ajax_request" method, cast to integer.
+
+			// Large exports come in parts, one per request, so no request runs into the time limit of the host.
+			$part = $this->handler->generate_csv_part( $selection['ids'], $offset, microtime( true ) + UbdwpDeletionJobs::get_request_time_budget() );
 
 			return array(
 				'file_name' => $this->handler->get_csv_file_name(),
-				'content'   => $this->handler->generate_csv_for_ids( $selection['ids'] ),
+				'content'   => $part['content'],
+				'next'      => $part['next'],
+				'total'     => $part['total'],
 			);
 		} );
 	}
@@ -331,7 +337,7 @@ class UbdwpUsersPage extends UbdwpAbstractBasePage {
 				$deadline = microtime( true ) + 10;
 
 				do {
-					$result = $jobs->process( $job );
+					$result = $jobs->process( $job, null, $deadline );
 					$job    = is_wp_error( $result ) ? $jobs->get( (int) $job->ID ) : $result['job'];
 				} while ( ! is_wp_error( $result ) && UbdwpDeletionJobs::STATUS_RUNNING === $job->status && microtime( true ) < $deadline );
 			}

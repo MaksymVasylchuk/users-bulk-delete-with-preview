@@ -21,6 +21,8 @@ rsync -a --delete --exclude-from="$FREE/.distignore" "$FREE/" "$SITE/wp-content/
 mkdir -p "$SITE/wp-content/ubdwp-tests"
 cp "$FREE"/tests/compat/*.php "$SITE/wp-content/ubdwp-tests/"
 [ -d "$PRO/tools/tests" ] && cp "$PRO"/tools/tests/*.php "$SITE/wp-content/ubdwp-tests/"
+# Docker Desktop on macOS can serve the copied files to the container with a short delay.
+sleep 3
 
 run_wp() {
 	if [ -z "$PHP_VERSION" ]; then
@@ -38,6 +40,7 @@ echo "== WordPress $(run_wp core version 2>/dev/null | tail -1), PHP ${PHP_VERSI
 echo "-- free plugin probe (without Pro)"
 run_wp "$FREE_ONLY eval-file wp-content/ubdwp-tests/probe.php" | grep -E "^PHP |plugin errors|RESULT|FAIL|users-bulk-delete-with-preview/"
 run_wp "--user=admin_user eval-file wp-content/ubdwp-tests/wrap.php wp-content/ubdwp-tests/delete-ids.php" | grep -E "^[a-z0-9-]+\.php |^    \["
+run_wp "--user=admin_user eval-file wp-content/ubdwp-tests/wrap.php wp-content/ubdwp-tests/delete-budget.php" | grep -E "^[a-z0-9-]+\.php |^    \["
 echo "-- Pro add-on tests (development mode of Pro for this process only: no license needed)"
 PRO_DEV="--require=wp-content/ubdwp-tests/pro-dev.php"
 run_wp "$PRO_DEV eval-file wp-content/ubdwp-tests/pro-status.php" | grep "^Pro features"

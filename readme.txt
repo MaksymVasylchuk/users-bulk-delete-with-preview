@@ -159,7 +159,7 @@ Yes, with this plugin alone they can register again with the same email. The [Pr
 == Upgrade Notice ==
 
 = 2.6.2 =
-Adds a "New search" button after a deletion, so the filters of the last search are kept. No manual upgrade steps are required.
+Adds a "New search" button after a deletion and makes deletions and the CSV export of large sites safe on hosting with a short time limit. No manual upgrade steps are required.
 
 = 2.6.1 =
 Compatibility release for WordPress 7.2 and PHP 8.6 (CSV export and jQuery 4 readiness). No manual upgrade steps are required.
@@ -217,10 +217,13 @@ This plugin uses the following third-party libraries:
 
 == Changelog ==
 = 2.6.2 =
-*Release Date - 14 December 2026*
+*Release Date - 20 December 2026*
 
 * After a deletion, a "New search" button goes back to the filters with the values of the last search; before, starting another search meant reloading the page, which reset the filter type to "Choose from existing users" and hid the other filters
 * For developers: the "ubdwp_results_actions" action adds buttons next to "New search"
+* Large sites on hosting with a short time limit: a deletion batch stops at the time budget of the request (about 10 seconds) and continues in the next one, so batches of users with a lot of content no longer time out
+* The CSV export runs in parts with a progress message, so exporting tens of thousands of users no longer hits the time or memory limit of the server
+* For developers: the "ubdwp_request_time_budget" filter changes the time budget of a request (1 to 120 seconds)
 
 = 2.6.1 =
 *Release Date - 8 December 2026*

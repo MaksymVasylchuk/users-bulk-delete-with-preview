@@ -1281,3 +1281,9 @@ msgstr "La suppression en arrière-plan est terminée. Utilisateurs supprimés :
 #: templates/steps/step-3.php:55
 msgid "New search"
 msgstr "Nouvelle recherche"
+
+#: src/Helpers/UbdwpHelper.php:133
+#. translators: 1: number of users exported so far, 2: number of users to export.
+#, php-format
+msgid "Exporting users: %1$s of %2$s"
+msgstr "Export des utilisateurs : %1$s sur %2$s"

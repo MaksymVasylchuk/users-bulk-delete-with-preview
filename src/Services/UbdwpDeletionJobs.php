@@ -78,9 +78,31 @@ class UbdwpDeletionJobs {
 	}
 
 	/**
-	 * Number of users deleted per batch.
+	 * Seconds one request may spend starting new deletions: a third of the PHP time limit, between 3 and 10 seconds.
 	 *
-	 * @return int Batch size between 1 and 500.
+	 * @return float Seconds.
+	 */
+	public static function get_request_time_budget(): float {
+		$max_execution_time = (int) ini_get( 'max_execution_time' );
+		$budget             = $max_execution_time > 0 ? max( 3, min( 10, $max_execution_time / 3 ) ) : 10;
+
+		/**
+		 * Filters how many seconds one request may spend starting new deletions of a batch.
+		 *
+		 * The batch stops after the user that is deleted when the time runs out (at least one user per request), so
+		 * users with a lot of content do not make a request run into the time limit of the host.
+		 *
+		 * @since 2.6.2
+		 *
+		 * @param float $budget Seconds.
+		 */
+		return max( 1.0, min( 120.0, (float) apply_filters( 'ubdwp_request_time_budget', $budget ) ) );
+	}
+
+	/**
+	 * Most users deleted per batch.
+	 *
+	 * @return int Batch size.
 	 */
 	public static function get_batch_size(): int {
 		/**
@@ -254,12 +276,15 @@ class UbdwpDeletionJobs {
 	 *
 	 * Must run as the user who created the job: permissions are checked for the current user.
 	 *
-	 * @param object   $job        Job.
-	 * @param int|null $batch_size Users per batch, the filtered default when null.
+	 * @param object     $job        Job.
+	 * @param int|null   $batch_size Most users per batch, the filtered default when null.
+	 * @param float|null $deadline   Time (microtime) after which no further user of the batch is started; by default
+	 *                               the request time budget from now (see get_request_time_budget()).
 	 *
 	 * @return array{job: object, template: string, failed_template: string}|\WP_Error Updated job and rendered rows of this batch.
 	 */
-	public function process( object $job, ?int $batch_size = null ) {
+	public function process( object $job, ?int $batch_size = null, ?float $deadline = null ) {
+		$deadline ??= microtime( true ) + self::get_request_time_budget();
 		$job_id = (int) $job->ID;
 		$lock   = $this->repository->acquire_lock( $job_id, self::LOCK_SECONDS );
 
@@ -281,7 +306,7 @@ class UbdwpDeletionJobs {
 			$position = (int) $job->position;
 			$batch    = array_slice( $ids, $position, $batch_size ?? self::get_batch_size() );
 			$owner_id = (int) $job->user_id;
-			$result   = ( new UbdwpUsersHandler( $owner_id ) )->delete_users( $this->build_entries( $job, $batch ), array_flip( $ids ) );
+			$result   = ( new UbdwpUsersHandler( $owner_id ) )->delete_users( $this->build_entries( $job, $batch ), array_flip( $ids ), $deadline );
 			$deleted  = $result['deleted_users'] ?? array();
 			$failed   = array_values( $result['failed_users'] ?? array() );
 
@@ -293,7 +318,8 @@ class UbdwpDeletionJobs {
 				) );
 			}
 
-			$position += count( $batch );
+			// Only the users that were reached count: when the time ran out, the rest of the batch comes next.
+			$position += (int) ( $result['processed'] ?? count( $batch ) );
 			$fields    = array(
 				'position'      => $position,
 				'deleted_count' => (int) $job->deleted_count + count( $deleted ),

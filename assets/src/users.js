@@ -415,19 +415,36 @@ function initializeEventListeners() {
             }
 
             showLoader();
-            request(
+
+            // Large exports come in parts, one request each, so no request runs into the time limit of the host.
+            const parts     = [];
+            const selected  = getSelectionJson();
+            const exportPart = (offset) => request(
                 {
                     action: 'ubdwp_export_users',
                     export_users_nonce: $( '#ubdwp_export_users_nonce' ).val(),
                     token: preview.token,
-                    selection_json: getSelectionJson()
+                    selection_json: selected,
+                    offset: offset
                 }
             ).then(
                 data => {
+                    parts.push( data.content );
+
+                    const next = parseInt( data.next, 10 ) || 0;
+
+                    if (next > 0) {
+                        showLoader( sprintf( translations.exportProgress || '%1$s / %2$s', next.toLocaleString(), ( parseInt( data.total, 10 ) || 0 ).toLocaleString() ) );
+
+                        return exportPart( next );
+                    }
+
                     hideLoader();
-                    downloadFile( data.content, data.file_name, 'text/csv;charset=utf-8' );
+                    downloadFile( parts.join( '' ), data.file_name, 'text/csv;charset=utf-8' );
                 }
-            ).catch( showError );
+            );
+
+            exportPart( 0 ).catch( showError );
         }
     );
 }

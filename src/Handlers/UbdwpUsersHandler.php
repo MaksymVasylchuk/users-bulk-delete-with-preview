@@ -270,6 +270,46 @@ class UbdwpUsersHandler {
 	}
 
 	/**
+	 * Generate one part of the CSV export: the header row with the first part, then rows of users in chunks of 500
+	 * until the deadline (at least one chunk).
+	 *
+	 * @param array<int> $user_ids User IDs of the whole export.
+	 * @param int        $offset   Position of the first user of this part.
+	 * @param float      $deadline Time (microtime) after which no further chunk is started.
+	 *
+	 * @return array{content: string, next: int, total: int} CSV content of the part, position of the next part (0 when
+	 *                                                        the export is complete) and number of users.
+	 */
+	public function generate_csv_part( array $user_ids, int $offset, float $deadline ): array {
+		$user_ids  = array_values( array_unique( array_map( 'absint', $user_ids ) ) );
+		$total     = count( $user_ids );
+		$offset    = min( max( 0, $offset ), $total );
+		$temp_file = fopen( 'php://temp', 'w+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory stream, not a file on disk.
+
+		if ( 0 === $offset ) {
+			$this->write_csv_line( $temp_file, array_map( array( $this, 'escape_csv_cell' ), array_values( $this->get_csv_columns() ) ) );
+		}
+
+		do {
+			$chunk = array_slice( $user_ids, $offset, 500 );
+
+			if ( empty( $chunk ) ) {
+				break;
+			}
+
+			$this->write_csv_rows( $temp_file, $this->repository->get_users_by_ids( $chunk ) );
+			UbdwpHelperFacade::flush_runtime_cache();
+			$offset += count( $chunk );
+		} while ( $offset < $total && microtime( true ) < $deadline );
+
+		return array(
+			'content' => $this->read_csv_file( $temp_file ),
+			'next'    => $offset < $total ? $offset : 0,
+			'total'   => $total,
+		);
+	}
+
+	/**
 	 * Generate CSV content from the user list.
 	 *
 	 * @param array<object> $users List of user objects.
@@ -483,12 +523,17 @@ class UbdwpUsersHandler {
 	 * @param array<int, array<string, mixed>> $sanitized_users List of users to delete.
 	 * @param array<int, mixed>                $deleting        Users deleted by the same job (keys are user IDs);
 	 *                                                          they cannot receive reassigned content.
+	 * @param float|null                       $deadline        Time (microtime) after which no further user is started, so a
+	 *                                                          request stays within the time limit of the host; null for no limit.
+	 *                                                          At least one user is always processed.
 	 *
-	 * @return array<string, mixed> Result of the deletion process.
+	 * @return array<string, mixed> Result of the deletion process; "processed" is the number of users handled (deleted or
+	 *                              failed), counted from the start of the list.
 	 */
-	public function delete_users( array $sanitized_users, array $deleting = array() ): array {
+	public function delete_users( array $sanitized_users, array $deleting = array(), ?float $deadline = null ): array {
 		$deleted_users = array();
 		$failed_users  = array();
+		$processed     = 0;
 
 		// Process each user once, even if the request repeats an ID.
 		$unique_users = array();
@@ -504,6 +549,17 @@ class UbdwpUsersHandler {
 		cache_users( array_keys( $unique_users ) );
 
 		foreach ( $unique_users as $user_id => $user ) {
+			if ( $processed > 0 ) {
+				// Users with a lot of content can take long: the next ones wait for the next request.
+				if ( null !== $deadline && microtime( true ) >= $deadline ) {
+					break;
+				}
+
+				// Deleting posts and comments fills the object cache; emptying it keeps the memory flat.
+				UbdwpHelperFacade::flush_runtime_cache();
+			}
+
+			++$processed;
 			$block_reason = $this->get_block_reason( $user_id );
 
 			if ( null !== $block_reason ) {
@@ -588,6 +644,7 @@ class UbdwpUsersHandler {
 		return array(
 			'deleted_users'   => $deleted_users,
 			'failed_users'    => $failed_users,
+			'processed'       => $processed,
 			'template'        => $template,
 			'failed_template' => $failed_template,
 		);
