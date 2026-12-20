@@ -36,6 +36,8 @@ The last step lists the deleted users and what happened to their content, and th
 - *Protected: excluded from deletion by your settings.* (a rule of the [Pro add-on](/pro/protection))
 - *You cannot delete your own account.*
 
+**New search** goes back to the filters, with the filter type and the values of the search you just ran: change them and preview again. Reloading the page starts over with the first filter type, **Choose from existing users**. With the Pro add-on, **Save these filters** next to it saves the search as a [saved filter](/pro/saved-filters).
+
 Every deletion is recorded on the [Logs page](./log-and-privacy).
 
 ::: warning Deletions are final

@@ -160,6 +160,7 @@ Fires when a job is completed, cancelled or failed.
 | `ubdwp_confirmation_threshold` | 2.3.0 | `20` | From this number of users, the number must be typed to confirm |
 | `ubdwp_delete_batch_size` | 2.4.0 | `50` | Users deleted per batch (1–500) |
 | `ubdwp_background_time_budget` | 2.4.0 | up to `20` | Seconds one background run may spend deleting (5–120) |
+| `ubdwp_request_time_budget` | 2.6.2 | `10` (a third of `max_execution_time`, at least 3) | Seconds one request of the browser may spend deleting or exporting before it continues in the next request (1–120) |
 
 ### `ubdwp_confirm_texts`
 <Badge type="info" text="filter" /> <Badge text="since 2.5.0" />
@@ -210,5 +211,6 @@ add_filter( 'ubdwp_export_row', function ( $row, $user ) {
 | `ubdwp_settings_tab` | action | 2.5.0 | `( $tab )` print the content of an added tab |
 | `ubdwp_settings_page` | action | 2.4.0 | Add sections at the end of the General tab |
 | `ubdwp_logs_page_actions` | action | 2.5.0 | Print buttons above the Logs table |
+| `ubdwp_results_actions` | action | 2.6.2 | Print buttons next to **New search** on the results step, after a deletion; the filter form still holds the values of that search |
 | `ubdwp_plugin_pages` | filter | 2.5.0 | `( $pages )` page slugs that load the plugin styles and scripts and hide notices of other plugins |
 | `ubdwp_keep_admin_notice` | filter | 2.5.0 | `( $keep, $callback )` keep a notice of another plugin on the plugin pages |

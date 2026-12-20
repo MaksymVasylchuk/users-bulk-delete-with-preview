@@ -9,6 +9,8 @@ Save the filters of the **Bulk Users Delete** page under a name and use them aga
 
 The filter type and every field of the form are saved, including the filters of Pro.
 
+After a deletion, **Save these filters** on the results step saves the filters of the search you just ran (Pro 1.0.2 with Users Bulk Delete With Preview 2.6.2 or later).
+
 ## Load
 
 Choose the filter in **Saved filters** and click **Load**. Check the fields, then click **Preview**.

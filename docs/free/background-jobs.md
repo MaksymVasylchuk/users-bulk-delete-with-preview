@@ -1,6 +1,6 @@
 # Large sites and background jobs
 
-Every deletion runs as a **job**, in batches of 50 users.
+Every deletion runs as a **job**, in batches of 50 users. A batch also stops when its request has run for about 10 seconds and continues in the next one, so users with a lot of content do not hit the time limit of the hosting (often 30 seconds).
 
 ## In this browser tab or in the background
 

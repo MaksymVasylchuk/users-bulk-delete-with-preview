@@ -11,6 +11,14 @@
 
 Administrators, users who can manage other users and super admins are always protected. With the Pro add-on, users can also be protected by the **Never delete** settings; the reason then says *excluded from deletion by your settings*.
 
+## The filters disappeared after a deletion
+
+They are still there. After a deletion, click **New search** to go back to the filters of your last search. If you reloaded the page instead, it starts with the first filter type, **Choose from existing users**: choose **Find users according to certain criteria** in **Choose filter type** to see the other filters again.
+
+## A large deletion or export times out
+
+Since 2.6.2, deletion batches and the CSV export stop after about 10 seconds per request and continue in the next request, which fits hosting limits of 30 seconds. For very large cleanups, choose **In the background** in the confirmation or use [WP-CLI](./wp-cli), which have no browser to keep open. If your hosting is slower, lower the time with the [`ubdwp_request_time_budget`](./developers/hooks#limits) filter.
+
 ## A background job stays at 0%
 
 Background jobs need WP-Cron or Action Scheduler. See [Large sites and background jobs](./background-jobs#when-a-background-job-does-not-move).

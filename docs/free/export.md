@@ -2,6 +2,8 @@
 
 In the preview, select users and click **Export Selected Users**. The CSV file is generated on demand and downloaded directly: it is never stored on the server.
 
+Large selections are exported in parts, with a progress message such as *Exporting users: 16,000 of 100,266*, so tens of thousands of users do not hit the time or memory limit of the hosting. Keep the page open until the download starts.
+
 ## Two formats
 
 Choose the format in **Settings → General → Export → CSV format**.
